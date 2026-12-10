@@ -1,0 +1,7 @@
+{"name": "ppo_mu0.65_dt0.00125", "displacement_m": 2.6379203550945585, "mean_speed_m_s": 0.13189601775472792, "work_j": 654.2732039365987, "late_speed_m_s": 0.1358016299340168}
+{"name": "passive_mu0.65_dt0.00125", "displacement_m": 0.018272389510312355, "mean_speed_m_s": 0.0009136194755156177, "work_j": 0.0, "late_speed_m_s": -2.8993173927147437e-16}
+{"name": "sine_mu0.65_dt0.00125", "displacement_m": 0.87464091750203, "mean_speed_m_s": 0.0437320458751015, "work_j": 441.0200887889346, "late_speed_m_s": 0.14191844188938385}
+{"name": "random_mu0.65_dt0.00125", "displacement_m": -0.48967478050270563, "mean_speed_m_s": -0.02448373902513528, "work_j": 229.33198278356184, "late_speed_m_s": -0.01292707867494707}
+{"name": "ppo_mu0.0_dt0.00125", "displacement_m": -0.010125757251634624, "mean_speed_m_s": -0.0005062878625817312, "work_j": 691.4964178782645, "late_speed_m_s": -0.0007864244806477451}
+{"name": "ppo_mu0.3_dt0.00125", "displacement_m": 2.874691161005479, "mean_speed_m_s": 0.14373455805027396, "work_j": 695.2664070840132, "late_speed_m_s": 0.15189555514631128}
+{"name": "ppo_mu0.65_dt0.000625", "displacement_m": 2.4956221250884725, "mean_speed_m_s": 0.12478110625442362, "work_j": 665.5766998615868, "late_speed_m_s": 0.1218794489914059}

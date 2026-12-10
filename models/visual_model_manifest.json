@@ -1,0 +1,11 @@
+{
+  "blender": "4.5.3 LTS",
+  "objects": 295,
+  "mesh_objects": 197,
+  "render_engine": "CYCLES",
+  "samples": 48,
+  "physics_source": "outputs/replay/trajectory.json",
+  "frame_stride": 2,
+  "fps": 25,
+  "visual_only": true
+}
