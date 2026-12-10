@@ -3,3 +3,6 @@ __pycache__/
 .DS_Store
 *.egg-info/
 outputs/tmp/
+.tools/
+.ruff_cache/
+*.blend1
