@@ -1,0 +1,13 @@
+test_gym_contract (test_physics.PhysicsChecks.test_gym_contract) ... <project>/.venv/lib/python3.12/site-packages/gymnasium/utils/env_checker.py:372: UserWarning: [33mWARN: A Box observation space minimum value is -infinity. This is probably too low.[0m
+  logger.warn(
+<project>/.venv/lib/python3.12/site-packages/gymnasium/utils/env_checker.py:376: UserWarning: [33mWARN: A Box observation space maximum value is infinity. This is probably too high.[0m
+  logger.warn(
+ok
+test_motor_is_bounded (test_physics.PhysicsChecks.test_motor_is_bounded) ... ok
+test_single_internal_actuator (test_physics.PhysicsChecks.test_single_internal_actuator) ... ok
+test_zero_friction_preserves_horizontal_com (test_physics.PhysicsChecks.test_zero_friction_preserves_horizontal_com) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.365s
+
+OK

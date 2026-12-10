@@ -1,0 +1,6 @@
+{
+  "wall_seconds": 517.6674628257751,
+  "actual_steps": 401408,
+  "integrator": "RK4",
+  "physics_timestep": 0.00125
+}
