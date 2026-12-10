@@ -12,7 +12,7 @@ from gymnasium import spaces
 import mujoco
 
 
-def make_xml(friction=0.65, torque=3.0, timestep=0.0025, planar=False):
+def make_xml(friction=0.65, torque=3.0, timestep=0.00125, planar=False):
     root = ('<joint name="x" type="slide" axis="1 0 0" damping="0"/>'
             '<joint name="z" type="slide" axis="0 0 1" damping="0"/>'
             '<joint name="pitch" type="hinge" axis="0 1 0" damping="0"/>') if planar else '<freejoint name="root"/>'
@@ -22,7 +22,7 @@ def make_xml(friction=0.65, torque=3.0, timestep=0.0025, planar=False):
                    for i,(x,y) in enumerate([(-.088,-.131),(-.088,.131),(.088,-.131),(.088,.131)]))
     return f'''<mujoco model="MacBook Air Walker">
     <compiler angle="radian"/>
-    <option timestep="{timestep}" gravity="0 0 -9.81" integrator="implicitfast" iterations="60" cone="elliptic"/>
+    <option timestep="{timestep}" gravity="0 0 -9.81" integrator="RK4" iterations="60" cone="elliptic"/>
     <default>
       <geom friction="{friction} 0.002 0.0001" condim="3" solref="0.008 1" solimp="0.95 0.99 0.001"/>
       <default class="decor"><geom contype="0" conaffinity="0" mass="0" group="1"/></default>
@@ -63,7 +63,7 @@ def make_xml(friction=0.65, torque=3.0, timestep=0.0025, planar=False):
 class LaptopEnv(gym.Env):
     metadata = {"render_modes": ["rgb_array"], "render_fps": 50}
 
-    def __init__(self, friction=.65, torque=3.0, timestep=.0025, episode_seconds=10.0,
+    def __init__(self, friction=.65, torque=3.0, timestep=.00125, episode_seconds=10.0,
                  planar=False, randomize=False, render_mode=None):
         self.friction, self.torque = friction, torque
         self.planar, self.randomize = planar, randomize
