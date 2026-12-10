@@ -43,6 +43,10 @@ PPO observes base height/orientation/velocity, hinge angle/speed and the previou
 # Fresh training in corrected RK4 physics
 python -m walker.train --steps 600000 --out outputs/new_run --seed 7
 
+# Recreate the historical pilot (its numerical weakness is documented)
+python -m walker.train --steps 600000 --seed 7 \
+  --integrator implicitfast --timestep .0025 --out outputs/reproduced_pilot
+
 # Reproduce the delivered two-stage history (the original pilot is retained)
 python -m walker.train --steps 400000 \
   --resume outputs/pilot_implicitfast/ppo_seed7/policy.zip \
