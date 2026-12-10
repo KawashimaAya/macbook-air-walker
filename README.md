@@ -4,6 +4,12 @@
 
 一个靠开合屏幕在地上扑腾的 MacBook。离谱的机器人，认真的仿真。
 
+![A detailed Air-inspired laptop in the simulation laboratory](media/detailed_model_hero.png)
+
+![Actual learned locomotion, replayed in Blender at simulation speed](media/walker_preview.gif)
+
+**Measured result:** the final PPO policy moves **2.64 m in 20 s** in the nominal setup, using a single hypothetical ±3 Nm hinge motor. The half-timestep check gives 2.50 m. See [full results and controls](docs/RESULTS.md).
+
 This is a playful MuJoCo + PPO experiment. A free-floating 3D laptop has one powered hinge. Moving the lid changes its mass distribution; reaction torque, gravity, and frictional ground contact produce motion. There is no external push, moving floor, root-position controller, or animation keyframe driving locomotion.
 
 ## Quick start
@@ -17,7 +23,7 @@ pip install -e .
 python -m unittest discover -s tests -v
 ```
 
-`requirements-lock.txt` records the complete local environment. The project pins direct dependencies in `pyproject.toml`.
+`requirements-lock.txt` records the training runtime environment. The project pins direct dependencies in `pyproject.toml`. Optional formatting checks: `pip install -e '.[dev]'` then `ruff check walker tests scripts`.
 
 ## Model
 
@@ -62,17 +68,48 @@ python -m walker.evaluate --policy outputs/ppo_rk4/policy.zip
 python -m walker.render --policy outputs/ppo_rk4/policy.zip --out media/macbook_walker.mp4
 ```
 
-Evaluation includes passive, fixed sine, seeded random torque, lower-friction, near-zero-friction, and half-timestep checks. The camera follows the robot, but the floor stays fixed. Videos play at simulation speed with measured COM travel, hinge angle, torque and work overlays. Rendering uses MuJoCo itself; no Blender installation is necessary. FFmpeg comes from `imageio-ffmpeg`.
+Evaluation includes passive, fixed sine, seeded random torque, lower-friction, near-zero-friction, and half-timestep checks. The camera follows the robot, but the floor stays fixed. Videos play at simulation speed with measured COM travel, hinge angle, torque and work overlays. This fast preview renderer uses MuJoCo itself. FFmpeg comes from `imageio-ffmpeg`.
 
 Headless Linux may need `MUJOCO_GL=egl` and system EGL libraries for rendering. Physics tests do not require a renderer. macOS rendering was tested offscreen; the interactive viewer, if used, should be launched with MuJoCo's `mjpython`.
+
+## Detailed model and laboratory replay
+
+The editable [Blender scene](models/macbook_air_detailed.blend) contains a rounded aluminium enclosure, staggered keycaps and individual key legends, glass trackpad, display notch/camera, USB-C and magnetic-charge insets, headphone port, hinge barrels, feet and underside screws. Its original screen texture is packed into the `.blend`. The scene has 295 objects, including 197 mesh objects. This visual detail does not change the collision model used for training.
+
+- [Detailed replay, 16 s / 25 fps / real time](media/macbook_walker_detailed.mp4)
+- [Laboratory dashboard with actual telemetry](media/experiment_dashboard.mp4)
+- [MuJoCo preview with direct simulation overlays](media/macbook_walker.mp4)
+- [Parameter definitions, equations and rendering provenance](docs/MODEL_AND_METHODS.md)
+- [Recorded results, vector PDF and raw data](media/experiment_results.pdf)
+
+![Recorded training and evaluation results](media/experiment_results.png)
+
+To rebuild with [Blender 4.5 LTS](https://www.blender.org/download/lts/4-5/) installed (set `BLENDER` to its executable; macOS example below):
+
+```bash
+python -m walker.export_replay
+python scripts/make_screen_texture.py
+BLENDER='/Applications/Blender.app/Contents/MacOS/Blender'
+"$BLENDER" --background --python scripts/blender_scene.py -- \
+  --mode animation --engine BLENDER_EEVEE_NEXT --width 1280 --height 720
+python scripts/compose_video.py
+# Optional high-quality product still; also saves the editable scene
+"$BLENDER" --background --python scripts/blender_scene.py -- \
+  --mode still --width 2000 --height 1250 --samples 48
+python -m walker.plots
+```
+
+The animation replays recorded MuJoCo base/lid transforms. It never generates replacement motion or advances its own rigid-body solver. The camera follows the COM while the metrology floor stays fixed. The decorative waveform on the laptop screen is marked **SCHEMATIC**; dashboard curves are real telemetry.
 
 ## Audit trail
 
 - [Experiment log](docs/EXPERIMENT_LOG.md): chronology, assumptions, failures and fixes.
+- [Model and methods](docs/MODEL_AND_METHODS.md): physical versus visual geometry, coordinate system, exact parameters, reward and caveats.
 - `outputs/pilot_implicitfast/`: initial pilot, including the failed zero-friction configuration.
 - `outputs/rk4_transfer/`: unchanged pilot policy evaluated with corrected physics.
 - `outputs/ppo_rk4/`: subsequent PPO refinement, raw logs and checkpoints.
 - `outputs/evaluation/`: final measured trajectories and comparison summaries.
+- `outputs/replay/trajectory.json`: recorded physics poses replayed by Blender.
 - `media/`: rendered simulation, not AI-generated motion.
 - Git commits and the pull request preserve implementation milestones.
 
