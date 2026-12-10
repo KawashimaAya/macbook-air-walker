@@ -4,6 +4,24 @@
 
 一个靠开合屏幕在地上扑腾的 MacBook。离谱的机器人，认真的仿真。
 
+## Open the experiment / 打开实验
+
+On this Mac, double-click **`启动实验室.command`** in the project folder. It starts a local-only service and opens **http://127.0.0.1:8765/** in the default browser. The terminal window can then close. From a terminal on a fresh checkout, install the dependencies below and run:
+
+```bash
+python -m walker.lab --open
+```
+
+The terminal-style console includes a rotatable black-screen model, world-fixed XYZ axes with metre ticks, a 0.25 m floor grid, 12 checkpoint stages, synchronized translucent Ghost Mode, scrubbing, playback speed, camera views, live numerical tables, angle/torque traces and a phase portrait. **“在本机重新运行此策略”** loads the selected PPO weights and actually recomputes the simulation locally. Playback of recorded results is available immediately; this is not a live training run.
+
+**“导出视频”** renders 500 deterministic samples at 25 fps into a 20-second H.264 MP4, with world axes, ghost comparison, state table and dynamic plots. It does not rely on a wall-clock screen recording. Exported output is `viewer/assets/ghost_terminal.mp4` (generated locally); the delivered video is [media/ghost_terminal.mp4](media/ghost_terminal.mp4). Temporary PNG frames stay under ignored `outputs/tmp/`.
+
+![Terminal-style Ghost comparison, actual checkpoint trajectories](media/ghost_terminal.png)
+
+For the editable black-screen Blender scene, double-click **`打开Blender模型.command`** or open `models/macbook_air_detailed.blend` directly in Blender. Its animation timeline contains the recorded final-policy replay.
+
+The local service binds to loopback only. Three.js and the model are vendored in this repository, so viewing does not require a CDN. Python/MuJoCo are needed for local inference and video encoding. The browser viewer uses Three.js; the separate detailed product video uses Blender EEVEE. Blender-style scene controls are visual conventions, not a claim that the browser is running Blender.
+
 ![A detailed Air-inspired laptop in the simulation laboratory](media/detailed_model_hero.png)
 
 ![Actual learned locomotion, replayed in Blender at simulation speed](media/walker_preview.gif)
@@ -74,7 +92,7 @@ Headless Linux may need `MUJOCO_GL=egl` and system EGL libraries for rendering. 
 
 ## Detailed model and laboratory replay
 
-The editable [Blender scene](models/macbook_air_detailed.blend) contains a rounded aluminium enclosure, staggered keycaps and individual key legends, glass trackpad, display notch/camera, USB-C and magnetic-charge insets, headphone port, hinge barrels, feet and underside screws. Its original screen texture is packed into the `.blend`. The scene has 295 objects, including 197 mesh objects. This visual detail does not change the collision model used for training.
+The editable [Blender scene](models/macbook_air_detailed.blend) contains a rounded aluminium enclosure, staggered keycaps and individual key legends, glass trackpad, display notch/camera, USB-C and magnetic-charge insets, headphone port, hinge barrels, feet and underside screws. The screen is now powered-off black glass. Including world coordinate axes, ruler ticks and labels, the scene has 341 objects / 223 mesh objects. This visual detail does not change the collision model used for training.
 
 - [Detailed replay, 16 s / 25 fps / real time](media/macbook_walker_detailed.mp4)
 - [Laboratory dashboard with actual telemetry](media/experiment_dashboard.mp4)
@@ -99,7 +117,16 @@ python scripts/compose_video.py
 python -m walker.plots
 ```
 
-The animation replays recorded MuJoCo base/lid transforms. It never generates replacement motion or advances its own rigid-body solver. The camera follows the COM while the metrology floor stays fixed. The decorative waveform on the laptop screen is marked **SCHEMATIC**; dashboard curves are real telemetry.
+The animation replays recorded MuJoCo base/lid transforms. It never generates replacement motion or advances its own rigid-body solver. The camera follows the COM while the metrology floor and XYZ ruler stay fixed. The display is black; dashboard curves use recorded telemetry. Earlier commits retain the original decorative screen and product video.
+
+To regenerate all 12 checkpoint comparisons and the browser visual asset:
+
+```bash
+python -m walker.export_progress
+"$BLENDER" --background --python scripts/export_viewer_model.py
+```
+
+Checkpoint comparisons share identical RK4 physics, reset state, friction and deterministic action selection. The initial policy is reconstructed from seed-7 initialization (no step-zero weights were saved). Six pilot checkpoints, four refinement checkpoints, and the final checkpoint are retained. Progress is not monotonic; all recorded checkpoints are shown without selection by performance. Phase velocity and reported COM velocity use finite differences at 40 ms and are labeled as such; they are sampled descriptors, not exact substep derivatives.
 
 ## Audit trail
 
@@ -110,6 +137,8 @@ The animation replays recorded MuJoCo base/lid transforms. It never generates re
 - `outputs/ppo_rk4/`: subsequent PPO refinement, raw logs and checkpoints.
 - `outputs/evaluation/`: final measured trajectories and comparison summaries.
 - `outputs/replay/trajectory.json`: recorded physics poses replayed by Blender.
+- `viewer/data/progress.json`: all 12 same-environment trajectories plus source-checkpoint SHA256 hashes.
+- `viewer/vendor/`: Three.js 0.180.0 modules and upstream MIT license.
 - `media/`: rendered simulation, not AI-generated motion.
 - Git commits and the pull request preserve implementation milestones.
 

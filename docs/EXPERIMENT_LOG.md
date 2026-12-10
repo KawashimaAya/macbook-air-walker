@@ -55,3 +55,14 @@ Date: 2026-12-10 (Asia/Shanghai).
 - Removed the local absolute project path from shared test/render stdout logs; all numeric results and warnings retained.
 - Ruff passed; 4 physics/API tests passed; all video dimensions, durations and frame rates verified.
 - Detailed replay and dashboard both contain 400 frames at 25 fps (16 s), original MuJoCo preview 800 frames at 50 fps (16 s).
+
+## 007 — Coordinates, checkpoint ghosts, and terminal experiment console
+
+- User requested metre-scaled spatial axes, an off-state black display, a launch entry point, and synchronized historical-policy ghosts; subsequently requested an ASCII/terminal academic presentation.
+- Re-evaluated every saved checkpoint in identical corrected RK4 physics for 20 s, deterministic actions, fixed reset. Six pilot snapshots, four refinement snapshots, final weights, and a reconstructed seed-7 initial policy (step-zero weights were not saved). All 12 trajectories and checkpoint hashes retained under `viewer/data/`.
+- Recorded displacement progression: initial 0.018 m; 100k 0.017; 200k 0.022; 300k 1.279; 400k 1.909; 500k 2.357; 600k 2.513; then refinement 2.446, 2.459, 2.462, 2.578; final 2.638. Nonmonotonic changes remain visible.
+- Black-screen glTF export uses original detailed Blender geometry. No display artwork/emission in the new model. Added world-fixed XYZ rulers to the Blender scene and 0.25 m 3D grid / axes / ruler labels to the interactive viewer.
+- Added loopback-only launch service, Finder command entries, 12-stage selection, translucent ghosts, camera presets, timeline, local PPO rerun endpoint, state table, angle/torque traces, finite-difference phase portrait and original learning curve.
+- The live final-policy rerun was exercised through the actual browser interface and reproduced final displacement. Side-view switching, scrubbing to 20 s, and initial-policy selection verified.
+- Added deterministic MP4 export: 500 frames / 25 fps / 20 seconds, 1800×1080 with synchronized trajectory ghosts, axis ticks, state and feature plots. The local render speed does not alter simulation playback time.
+- Vendored Three.js 0.180.0 (MIT) from npm; retained its upstream license. Viewer is WebGL/Three.js, while the separate detailed replay is Blender EEVEE; documentation distinguishes the two.
