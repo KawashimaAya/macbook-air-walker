@@ -6,3 +6,4 @@ outputs/tmp/
 .tools/
 .ruff_cache/
 *.blend1
+viewer/assets/ghost_terminal.mp4

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Hinge Lab · Ghost Mode</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/": "./vendor/"
+      }
+    }
+  </script>
+  <body>
+    <header>
+      <a class="brand" href="#">[H/L]</a>
+      <div>
+        <strong>HINGE LAB</strong
+        ><small>HINGE-ONLY LOCOMOTION // EXPERIMENT CONTROL</small>
+      </div>
+      <span class="project-label">SESSION 002 / REPLAY + INFERENCE</span
+      ><a
+        class="github"
+        href="https://github.com/KawashimaAya/macbook-air-walker"
+        target="_blank"
+        rel="noreferrer"
+        >GitHub ↗</a
+      >
+    </header>
+    <main>
+      <section class="stage">
+        <nav class="viewport-toolbar">
+          <div>
+            <span class="dot"></span> <b>3D VIEWPORT</b
+            ><span class="separator">/</span
+            ><span id="mode-label">GHOST COMPARISON</span>
+          </div>
+          <div class="tools">
+            <button id="view-persp" class="active">透视</button
+            ><button id="view-side">侧视</button
+            ><button id="view-top">俯视</button
+            ><button id="view-all">全程</button><span class="separator">│</span
+            ><label><input id="follow" type="checkbox" checked />跟随</label
+            ><label><input id="grid" type="checkbox" checked />网格</label
+            ><label><input id="wireframe" type="checkbox" />线框</label
+            ><button id="capture">导出视频</button>
+          </div>
+        </nav>
+        <div class="canvas-wrap" id="viewport">
+          <canvas
+            id="scene"
+            aria-label="带米制刻度和三维坐标轴的 MacBook 运动比较"
+          ></canvas
+          ><canvas
+            id="gizmo"
+            width="150"
+            height="150"
+            aria-label="三维方向指示"
+          ></canvas>
+          <div id="loading">正在载入模型与训练记录…</div>
+          <div class="viewport-label">
+            <span class="orange">●</span> [a] WORLD VIEW
+            <span class="muted">· GLTF / Z-UP / SI</span>
+          </div>
+          <div class="world-info">
+            <span>WORLD SPACE</span><strong>1 格 = 0.25 m</strong
+            ><span>轴与刻度固定于地面 · 不是相机坐标</span>
+          </div>
+          <div class="view-status" id="view-status">
+            Perspective · Z-up · 米制
+          </div>
+          <div class="recording" id="recording" hidden>● 正在录制 WebM…</div>
+        </div>
+        <div class="transport">
+          <button id="play" class="play" aria-label="播放或暂停">▶</button
+          ><button id="restart" title="回到起点">↶</button>
+          <div class="clock">
+            <strong id="clock">00.00</strong><span> / 20.00 s</span>
+          </div>
+          <input
+            id="scrub"
+            aria-label="仿真时间"
+            type="range"
+            min="0"
+            max="20"
+            step="0.01"
+            value="0"
+          /><select id="speed" aria-label="回放速度">
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option></select
+          ><label><input id="loop" type="checkbox" checked />循环</label>
+        </div>
+        <div class="timeline-title">
+          <span>[b] CHECKPOINT SELECT</span
+          ><small>点击阶段切换主模型 · 勾选叠加历史虚影</small
+          ><label
+            ><input id="ghost-mode" type="checkbox" checked />Ghost Mode</label
+          >
+        </div>
+        <div id="milestones" class="milestones"></div>
+        <div class="analysis-grid">
+          <section class="plot-box">
+            <h3>[c] HINGE ANGLE / deg</h3>
+            <canvas id="angle-chart" width="600" height="260"></canvas
+            ><small class="plot-note">θ(t) · recent 4 s · sampled 25 Hz</small>
+          </section>
+          <section class="plot-box">
+            <h3>[d] TORQUE / Nm</h3>
+            <canvas id="torque-chart" width="600" height="260"></canvas
+            ><small class="plot-note"
+              >τ(t) · zero-order hold · recent 4 s</small
+            >
+          </section>
+          <section class="plot-box">
+            <h3>[e] PHASE PORTRAIT</h3>
+            <canvas id="phase-chart" width="600" height="260"></canvas
+            ><small class="plot-note"
+              >θ vs dθ/dt · finite difference 40 ms</small
+            >
+          </section>
+        </div>
+      </section>
+      <aside>
+        <section class="intro">
+          <span class="eyebrow">+-- HINGE LAB / CONTROL PANEL --+</span>
+          <h1>rigid body + contact + PPO</h1>
+          <p>
+            n_act = 1 | n_dof = 7 | m = 1.24 kg<br />q_hinge ∈ [0.04, 2.36]
+            rad<br />τ ∈ [-3, +3] Nm
+          </p>
+        </section>
+        <section class="primary-card">
+          <div class="card-heading">
+            <span class="eyebrow">ACTIVE POLICY</span
+            ><b id="policy-label">最终 · 1.004M</b>
+          </div>
+          <div class="distance">
+            <strong id="distance">+0.000</strong><span>m</span>
+          </div>
+          <span class="metric-caption">整机重心相对起点的 X 位移</span>
+          <div class="metric-row">
+            <div><span>铰链开度</span><b id="hinge">75.0°</b></div>
+            <div><span>施加力矩</span><b id="torque">0.00 Nm</b></div>
+          </div>
+          <table class="state-table">
+            <tbody id="state-table"></tbody>
+          </table>
+          <button id="simulate" class="run">↻ 在本机重新运行此策略</button
+          ><small id="runtime-status"
+            >已载入实际策略的记录 · 无需重新训练</small
+          >
+        </section>
+        <section class="comparison">
+          <div class="card-heading">
+            <span class="eyebrow">CHECKPOINT COMPARISON</span
+            ><span>20 s 位移</span>
+          </div>
+          <div id="leaderboard"></div>
+        </section>
+        <section class="learning">
+          <div class="card-heading">
+            <span class="eyebrow">[f] TRAINING RETURN</span
+            ><small>单次训练谱系</small>
+          </div>
+          <canvas
+            id="learning-chart"
+            width="640"
+            height="200"
+            aria-label="实际 PPO 训练回报曲线"
+          ></canvas>
+          <div class="chart-labels">
+            <span>0</span><span>训练交互次数 → 1.004M</span>
+          </div>
+        </section>
+        <pre class="ascii">
++-------------------------------+
+| x_com = Σ(m_i x_i) / Σ(m_i)   |
+| Δx    = x_com(t) - x_com(0)   |
+| W_abs = ∫ |τ · ω_hinge| dt    |
++-------------------------------+</pre
+        >
+        <details>
+          <summary>实验说明与操作</summary>
+          <p>
+            拖动旋转，滚轮缩放，右键平移。空格播放，R
+            回起点。选中一个阶段作为实体主模型，其他勾选阶段显示为虚影。
+          </p>
+          <p>
+            所有检查点都在相同 RK4
+            环境、相同初态中重新评估。阶段变晚不保证每次都更好。早期检查点来自旧积分配置；比较时统一使用修正后的物理。
+          </p>
+          <p>
+            熄屏模型是 Blender 精细模型导出的 glTF。此页面用 WebGL
+            实时显示；坐标和运动来自 MuJoCo，界面风格参考 Blender
+            视口。点击“本机重新运行”会实际调用保存的 PPO 权重。
+          </p>
+          <p>
+            假设存在 ±3 Nm
+            铰链电机；没有单独移动配重。关节与接触参数未做实机标定。
+          </p>
+        </details>
+      </aside>
+    </main>
+    <footer>
+      <span><i></i> <span id="health">记录就绪</span></span
+      ><span>MuJoCo / PPO · RK4 800 Hz · 控制 50 Hz · 虚影同源重评估</span
+      ><span>鼠标旋转 · 滚轮缩放 · Space 播放</span>
+    </footer>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
