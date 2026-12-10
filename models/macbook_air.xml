@@ -27,10 +27,10 @@
           <inertial pos="0.102 0 0" mass="0.30" diaginertia="0.00231 0.00111 0.00342"/>
           <geom name="lid_shell" type="box" pos="0.104 0 0" size="0.104 0.15205 0.002" material="metal"/>
           <geom type="box" pos="0.104 0 -0.00215" size="0.098 0.146 0.0001" rgba="0.025 0.035 0.055 1" class="decor"/>
-          <geom type="box" pos="0.104 0 -0.00235" size="0.090 0.137 0.0001" rgba="0.10 0.37 0.59 1" class="decor"/>
-          <geom type="box" pos="0.111 -0.049 -0.0026" size="0.004 0.014 0.0001" rgba="0.85 0.96 1 1" class="decor"/>
-          <geom type="box" pos="0.111 0.049 -0.0026" size="0.004 0.014 0.0001" rgba="0.85 0.96 1 1" class="decor"/>
-          <geom type="box" pos="0.064 0 -0.0026" size="0.003 0.030 0.0001" rgba="0.85 0.96 1 1" class="decor"/>
+          <geom type="box" pos="0.104 0 -0.00235" size="0.090 0.137 0.0001" rgba="0.003 0.005 0.008 1" class="decor"/>
+          <geom type="box" pos="0.111 -0.049 -0.0026" size="0.004 0.014 0.0001" rgba="0.003 0.005 0.008 1" class="decor"/>
+          <geom type="box" pos="0.111 0.049 -0.0026" size="0.004 0.014 0.0001" rgba="0.003 0.005 0.008 1" class="decor"/>
+          <geom type="box" pos="0.064 0 -0.0026" size="0.003 0.030 0.0001" rgba="0.003 0.005 0.008 1" class="decor"/>
         </body>
       </body>
     </worldbody>

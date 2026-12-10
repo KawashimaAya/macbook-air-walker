@@ -278,7 +278,9 @@ function updateMaterials() {
         m.polygonOffsetFactor = main ? 0 : 2;
         m.polygonOffsetUnits = main ? 0 : 2;
         if (m.name.includes("Powered-off")) {
-          m.envMapIntensity = 0.12;
+          m.envMapIntensity = 0.04;
+          m.metalness = 0.85;
+          m.roughness = 0.22;
         }
         m.wireframe = $("wireframe").checked;
         m.needsUpdate = true;
