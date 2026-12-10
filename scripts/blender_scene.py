@@ -353,14 +353,7 @@ def make_model():
         lid,
         0.00007,
     )
-    screen_mat = material("Original Hinge Lab screen", (0.8, 0.8, 0.8), 0.0, 0.38)
-    nt = screen_mat.node_tree
-    shader = nt.nodes.get("Principled BSDF")
-    tex = nt.nodes.new("ShaderNodeTexImage")
-    tex.image = bpy.data.images.load(str(ROOT / "models/textures/screen.png"))
-    nt.links.new(tex.outputs["Color"], shader.inputs["Base Color"])
-    nt.links.new(tex.outputs["Color"], shader.inputs["Emission Color"])
-    shader.inputs["Emission Strength"].default_value = 0.35
+    screen_mat = material("Powered-off black glass", (0.002, 0.003, 0.005), 0.12, 0.14)
     # UV orientation: top of image is the display edge farthest from the hinge.
     verts = [
         (0.010, -0.144, -0.00244),
@@ -393,6 +386,13 @@ def make_model():
         vertices=20,
     )
     return base, lid
+
+
+def axis_line(name, a, b, mat, radius=0.0008):
+    delta = Vector(b) - Vector(a)
+    obj = cylinder(name, (Vector(a) + Vector(b)) / 2, radius, delta.length, mat)
+    obj.rotation_euler = delta.to_track_quat("Z", "Y").to_euler()
+    return obj
 
 
 def setup_scene():
@@ -433,6 +433,22 @@ def setup_scene():
             grid,
             rotation=(0, 0, math.pi / 2),
         )
+    xmat = material("X axis / oxide red", (0.43, 0.12, 0.07), 0.1, 0.6)
+    ymat = material("Y axis / sage green", (0.12, 0.32, 0.13), 0.1, 0.6)
+    zmat = material("Z axis / steel blue", (0.10, 0.23, 0.44), 0.1, 0.6)
+    axis_line("World X / metres", (-0.28, -0.36, 0.002), (4.2, -0.36, 0.002), xmat)
+    axis_line("World Y / metres", (-0.28, -0.60, 0.002), (-0.28, 0.65, 0.002), ymat)
+    axis_line("World Z / metres", (-0.28, -0.36, 0.002), (-0.28, -0.36, 0.60), zmat)
+    for i in range(17):
+        x = i * 0.25
+        axis_line("X ruler tick", (x, -0.38, 0.002), (x, -0.34, 0.002), xmat, 0.0006)
+        text("X ruler label", f"{x:.2f}", (x, -0.405, 0.001), 0.015, xmat, rotation=(0, 0, 0))
+    for i in range(1, 7):
+        z = i * 0.1
+        axis_line("Z ruler tick", (-0.293, -0.36, z), (-0.267, -0.36, z), zmat, 0.0006)
+    text("X axis title", "X / m", (4.25, -0.36, 0.015), 0.027, xmat, rotation=(0, 0, 0))
+    text("Y axis title", "Y / m", (-0.28, 0.70, 0.015), 0.025, ymat, rotation=(0, 0, 0))
+    text("Z axis title", "Z / m", (-0.28, -0.36, 0.65), 0.025, zmat, rotation=(math.pi / 2, 0, 0))
     area("Key softbox", (0.5, -0.5, 1.2), 48, 0.85, (0.89, 0.94, 1))
     area("Rim softbox", (-0.5, 0.25, 0.8), 55, 0.65, (1, 0.86, 0.69))
     area("Fill softbox", (0.3, 0.8, 0.6), 25, 0.8, (0.78, 0.86, 1))
@@ -440,7 +456,7 @@ def setup_scene():
     cam = bpy.data.objects.new("Research camera", cam_data)
     bpy.context.collection.objects.link(cam)
     scene.camera = cam
-    cam.data.lens = 50
+    cam.data.lens = 42
     cam.data.clip_start = 0.005
     cam.data.clip_end = 300
     return scene, cam
@@ -469,7 +485,7 @@ def main():
             obj.keyframe_insert(data_path="location", frame=frame)
             obj.keyframe_insert(data_path="rotation_quaternion", frame=frame)
         center = Vector((row["com"][0], row["com"][1], 0.10))
-        cam.location = center + Vector((0.57, -0.65, 0.44))
+        cam.location = center + Vector((0.62, -0.82, 0.52))
         aim(cam, center)
         cam.keyframe_insert(data_path="location", frame=frame)
         cam.keyframe_insert(data_path="rotation_euler", frame=frame)
