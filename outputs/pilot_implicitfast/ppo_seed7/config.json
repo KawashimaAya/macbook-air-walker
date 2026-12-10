@@ -1,0 +1,7 @@
+{
+  "steps": 600000,
+  "seed": 7,
+  "envs": 8,
+  "out": "outputs/ppo_seed7",
+  "resume": null
+}
